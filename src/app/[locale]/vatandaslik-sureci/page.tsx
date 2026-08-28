@@ -126,7 +126,7 @@ export default async function CitizenshipPage({
               <p className="text-white/70 text-sm leading-relaxed">{t("investmentDesc")}</p>
             </div>
             <div className="flex items-center gap-6">
-              <Button href="/projeler" variant="outline" showArrow>
+              <Button href="/iletisim" variant="outline" showArrow>
                 {t("investmentCta")}
               </Button>
               <div className="relative h-24 w-32 hidden md:block">

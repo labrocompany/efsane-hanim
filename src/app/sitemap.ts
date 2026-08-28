@@ -7,7 +7,6 @@ const paths = [
   "",
   "/hakkimizda",
   "/hizmetlerimiz",
-  "/projeler",
   "/vatandaslik-sureci",
   "/blog",
   "/iletisim",

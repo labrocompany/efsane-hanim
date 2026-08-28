@@ -11,7 +11,6 @@ import {
 import { Button } from "@/components/ui/Button";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { StatsBar } from "@/components/sections/StatsBar";
-import { ProjectGrid } from "@/components/sections/ProjectGrid";
 import { CTASection } from "@/components/sections/CTASection";
 import { images } from "@/lib/images";
 
@@ -44,7 +43,7 @@ export default async function HomePage({
                 <Button href="/iletisim" variant="gold" showArrow>
                   {t("heroCta1")}
                 </Button>
-                <Button href="/projeler" variant="outline" showArrow>
+                <Button href="/vatandaslik-sureci" variant="outline" showArrow>
                   {t("heroCta2")}
                 </Button>
               </div>
@@ -119,42 +118,6 @@ export default async function HomePage({
           </div>
         </div>
       </section>
-
-      <ProjectGrid
-        title={t("projectsTitle")}
-        description={t("projectsDesc")}
-        viewAllLabel={common("viewAll")}
-        projects={[
-          {
-            image: images.project1,
-            location: t("project1Location"),
-            name: t("project1Name"),
-            description: t("project1Desc"),
-            price: t("project1Price"),
-          },
-          {
-            image: images.project2,
-            location: t("project2Location"),
-            name: t("project2Name"),
-            description: t("project2Desc"),
-            price: t("project2Price"),
-          },
-          {
-            image: images.project3,
-            location: t("project3Location"),
-            name: t("project3Name"),
-            description: t("project3Desc"),
-            price: t("project3Price"),
-          },
-          {
-            image: images.project4,
-            location: t("project4Location"),
-            name: t("project4Name"),
-            description: t("project4Desc"),
-            price: t("project4Price"),
-          },
-        ]}
-      />
 
       <section className="bg-cream py-20">
         <div className="mx-auto max-w-7xl px-4 lg:px-8">

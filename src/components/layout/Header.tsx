@@ -11,7 +11,6 @@ const navItems = [
   { key: "home", href: "/" },
   { key: "about", href: "/hakkimizda" },
   { key: "services", href: "/hizmetlerimiz" },
-  { key: "projects", href: "/projeler" },
   { key: "citizenship", href: "/vatandaslik-sureci" },
   { key: "blog", href: "/blog" },
   { key: "contact", href: "/iletisim" },

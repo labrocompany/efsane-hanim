@@ -47,7 +47,6 @@ export function Footer() {
                 { label: nav("home"), href: "/" },
                 { label: nav("about"), href: "/hakkimizda" },
                 { label: nav("services"), href: "/hizmetlerimiz" },
-                { label: nav("projects"), href: "/projeler" },
                 { label: nav("citizenship"), href: "/vatandaslik-sureci" },
                 { label: nav("blog"), href: "/blog" },
                 { label: nav("contact"), href: "/iletisim" },
