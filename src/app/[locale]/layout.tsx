@@ -31,7 +31,9 @@ export async function generateMetadata({
   return {
     title: t("title"),
     description: t("description"),
-    metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://passovista.com"),
+    metadataBase: new URL(
+      process.env.NEXT_PUBLIC_SITE_URL || "https://labrocompany.github.io/efsane-hanim"
+    ),
     alternates: {
       canonical: `/${locale}`,
       languages: {

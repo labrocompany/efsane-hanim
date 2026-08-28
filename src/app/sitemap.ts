@@ -1,7 +1,10 @@
 import type { MetadataRoute } from "next";
 import { routing } from "@/i18n/routing";
 
-const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://passovista.com";
+export const dynamic = "force-static";
+
+const baseUrl =
+  process.env.NEXT_PUBLIC_SITE_URL || "https://labrocompany.github.io/efsane-hanim";
 
 const paths = [
   "",
