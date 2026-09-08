@@ -1,0 +1,171 @@
+rules_version = '2';
+
+// ===============================================================
+// Assumed Data Model
+// ===============================================================
+//
+// Collection: blogPosts
+// Document ID: auto-generated
+// Fields:
+//   - title: string (required, 3-200 chars)
+//   - excerpt: string (required, 1-500 chars)
+//   - content: string (required, 1-20000 chars)
+//   - category: string (required, 1-50 chars)
+//   - imageUrl: string (optional, valid http(s) url, <500 chars)
+//   - authorUid: string (required, immutable, must equal request.auth.uid)
+//   - createdAt: timestamp (required, immutable)
+//   - updatedAt: timestamp (required)
+//
+// Collection: contactMessages
+// Document ID: auto-generated
+// Fields:
+//   - fullName: string (required, 1-100 chars)
+//   - email: string (required, valid email, <200 chars)
+//   - phone: string (optional, <30 chars)
+//   - interestArea: string (optional, one of '', 'citizenship', 'realEstate', 'general')
+//   - message: string (required, 1-3000 chars)
+//   - read: bool (required)
+//   - createdAt: timestamp (required, immutable)
+//
+// Collection: siteSettings
+// Document ID: fixed id 'contact'
+// Fields:
+//   - phone: string (required, <30 chars)
+//   - email: string (required, valid email, <200 chars)
+//   - address: string (required, <300 chars)
+//   - officeDescription: string (required, <1000 chars)
+//   - mapQuery: string (required, <200 chars)
+//   - updatedAt: timestamp (required)
+//
+// Only one Firebase Auth account exists for this project (the site admin,
+// created outside of the app - there is no public sign-up flow). Therefore
+// any `request.auth != null` check below is equivalent to "is the admin".
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    function isValidString(field, minLen, maxLen) {
+      return request.resource.data[field] is string &&
+        request.resource.data[field].size() >= minLen &&
+        request.resource.data[field].size() <= maxLen;
+    }
+
+    function isValidOptionalString(field, maxLen) {
+      return !(field in request.resource.data) ||
+        request.resource.data[field] == null ||
+        (request.resource.data[field] is string &&
+         request.resource.data[field].size() <= maxLen);
+    }
+
+    function isValidEmail(field) {
+      return request.resource.data[field] is string &&
+        request.resource.data[field].size() <= 200 &&
+        request.resource.data[field].matches("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$");
+    }
+
+    function isValidOptionalUrl(field, maxLen) {
+      return !(field in request.resource.data) ||
+        request.resource.data[field] == null ||
+        (request.resource.data[field] is string &&
+         request.resource.data[field].size() <= maxLen &&
+         (request.resource.data[field].matches("^https://.*") ||
+          request.resource.data[field].matches("^http://.*")));
+    }
+
+    function isImmutable(field) {
+      return !(field in request.resource.data.diff(resource.data).affectedKeys());
+    }
+
+    // ===============================================================
+    // blogPosts
+    // Public can read published posts. Only the authenticated admin
+    // can create, update, or delete posts.
+    // ===============================================================
+    function isValidBlogPost() {
+      return hasRequiredFields(['title', 'excerpt', 'content', 'category', 'authorUid', 'createdAt', 'updatedAt']) &&
+        hasOnlyAllowedFields(['title', 'excerpt', 'content', 'category', 'imageUrl', 'authorUid', 'createdAt', 'updatedAt']) &&
+        isValidString('title', 3, 200) &&
+        isValidString('excerpt', 1, 500) &&
+        isValidString('content', 1, 20000) &&
+        isValidString('category', 1, 50) &&
+        isValidOptionalUrl('imageUrl', 500) &&
+        request.resource.data.authorUid is string &&
+        request.resource.data.authorUid == request.auth.uid &&
+        request.resource.data.createdAt is timestamp &&
+        request.resource.data.updatedAt is timestamp;
+    }
+
+    match /blogPosts/{postId} {
+      allow read: if true;
+      allow create: if isAuthenticated() && isValidBlogPost();
+      allow update: if isAuthenticated() && isValidBlogPost() &&
+        isImmutable('authorUid') && isImmutable('createdAt');
+      allow delete: if isAuthenticated();
+    }
+
+    // ===============================================================
+    // contactMessages
+    // Anyone can submit the contact form (create only). Only the
+    // authenticated admin can read, update (mark as read), or delete
+    // messages. Visitors can never read other visitors' messages.
+    // ===============================================================
+    function isValidContactMessage() {
+      return hasRequiredFields(['fullName', 'email', 'message', 'read', 'createdAt']) &&
+        hasOnlyAllowedFields(['fullName', 'email', 'phone', 'interestArea', 'message', 'read', 'createdAt']) &&
+        isValidString('fullName', 1, 100) &&
+        isValidEmail('email') &&
+        isValidOptionalString('phone', 30) &&
+        (!('interestArea' in request.resource.data) ||
+          request.resource.data.interestArea in ['', 'citizenship', 'realEstate', 'general']) &&
+        isValidString('message', 1, 3000) &&
+        request.resource.data.read == false &&
+        request.resource.data.createdAt is timestamp;
+    }
+
+    match /contactMessages/{messageId} {
+      allow read: if isAuthenticated();
+      allow create: if isValidContactMessage();
+      allow update: if isAuthenticated() &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read']) &&
+        request.resource.data.read is bool;
+      allow delete: if isAuthenticated();
+    }
+
+    // ===============================================================
+    // siteSettings
+    // Public read (so the contact page can display up-to-date info).
+    // Only the authenticated admin can write.
+    // ===============================================================
+    function isValidContactSettings() {
+      return hasRequiredFields(['phone', 'email', 'address', 'officeDescription', 'mapQuery', 'updatedAt']) &&
+        hasOnlyAllowedFields(['phone', 'email', 'address', 'officeDescription', 'mapQuery', 'updatedAt']) &&
+        isValidString('phone', 1, 30) &&
+        isValidEmail('email') &&
+        isValidString('address', 1, 300) &&
+        isValidString('officeDescription', 1, 1000) &&
+        isValidString('mapQuery', 1, 200) &&
+        request.resource.data.updatedAt is timestamp;
+    }
+
+    match /siteSettings/{settingId} {
+      allow read: if true;
+      allow write: if isAuthenticated() && isValidContactSettings();
+    }
+  }
+}

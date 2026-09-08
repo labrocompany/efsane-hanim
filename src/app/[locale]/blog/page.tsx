@@ -4,6 +4,7 @@ import Image from "next/image";
 import { ArrowRight, Search } from "lucide-react";
 import { PageHero } from "@/components/sections/PageHero";
 import { Button } from "@/components/ui/Button";
+import { BlogPostsSection } from "@/components/blog/BlogPostsSection";
 import { images } from "@/lib/images";
 
 export default async function BlogPage({
@@ -15,15 +16,6 @@ export default async function BlogPage({
   const nav = await getTranslations("nav");
   const common = await getTranslations("common");
   const footer = await getTranslations("footer");
-
-  const posts = [
-    { image: images.blog1, title: t("post1Title"), excerpt: t("post1Excerpt"), category: t("post1Category"), date: t("post1Date") },
-    { image: images.blog2, title: t("post2Title"), excerpt: t("post2Excerpt"), category: t("post2Category"), date: t("post2Date") },
-    { image: images.blog3, title: t("post3Title"), excerpt: t("post3Excerpt"), category: t("post3Category"), date: t("post3Date") },
-    { image: images.blog4, title: t("post4Title"), excerpt: t("post4Excerpt"), category: t("post4Category"), date: t("post4Date") },
-    { image: images.blog5, title: t("post5Title"), excerpt: t("post5Excerpt"), category: t("post5Category"), date: t("post5Date") },
-    { image: images.blog6, title: t("post6Title"), excerpt: t("post6Excerpt"), category: t("post6Category"), date: t("post6Date") },
-  ];
 
   const categories = [
     { label: t("categoryAll"), count: 32 },
@@ -62,42 +54,7 @@ export default async function BlogPage({
                   <ArrowRight className="h-4 w-4" />
                 </span>
               </div>
-              <div className="grid sm:grid-cols-2 gap-6">
-                {posts.map((post) => (
-                  <article key={post.title} className="bg-white border border-cream-dark overflow-hidden group hover:shadow-lg transition-shadow">
-                    <div className="relative h-48 overflow-hidden">
-                      <Image src={post.image} alt={post.title} fill className="object-cover group-hover:scale-105 transition-transform duration-300" />
-                      <span className="absolute top-3 left-3 bg-navy text-gold text-xs font-semibold px-3 py-1">
-                        {post.category}
-                      </span>
-                    </div>
-                    <div className="p-5">
-                      <p className="text-navy/40 text-xs mb-2">{post.date}</p>
-                      <h3 className="text-navy font-semibold text-sm mb-2 leading-snug">{post.title}</h3>
-                      <p className="text-navy/60 text-xs leading-relaxed mb-3">{post.excerpt}</p>
-                      <a href="#" className="text-gold text-xs font-semibold flex items-center gap-1 hover:gap-2 transition-all">
-                        {common("readMore")}
-                        <ArrowRight className="h-3 w-3" />
-                      </a>
-                    </div>
-                  </article>
-                ))}
-              </div>
-              <div className="flex justify-center gap-2 mt-10">
-                {[1, 2, 3, 4].map((n) => (
-                  <button
-                    key={n}
-                    className={`h-8 w-8 text-sm font-medium ${n === 1 ? "bg-gold text-navy" : "bg-white text-navy/60 border border-cream-dark hover:border-gold"}`}
-                  >
-                    {n}
-                  </button>
-                ))}
-                <span className="text-navy/40 px-2">...</span>
-                <button className="h-8 w-8 text-sm text-navy/60 border border-cream-dark hover:border-gold">12</button>
-                <button className="h-8 w-8 text-navy/60 border border-cream-dark hover:border-gold">
-                  <ArrowRight className="h-4 w-4 mx-auto" />
-                </button>
-              </div>
+              <BlogPostsSection />
             </div>
 
             <aside className="space-y-8">
